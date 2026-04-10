@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Song Studio" />
+  <title>Song Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #080810;
+      color: #f0f0f0;
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 28px 18px 80px;
+    }
+
+    .header { text-align: center; margin-bottom: 40px; }
+    .header .sub { font-size: 12px; color: #444; letter-spacing: 4px; margin-bottom: 8px; }
+    .header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      letter-spacing: 5px;
+      background: linear-gradient(135deg, #ff2d78, #ff6b35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .header .by { color: #444; font-size: 11px; letter-spacing: 3px; margin-top: 8px; }
+    .header .bar { width: 80px; height: 3px; background: linear-gradient(90deg, #ff2d78, #ff6b35); border-radius: 2px; margin: 16px auto 0; }
+
+    .wrap { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+
+    .block-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ff2d78;
+      letter-spacing: 3px;
+      margin-bottom: 14px;
+    }
+
+    /* MODES */
+    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mode-btn {
+      padding: 20px 18px;
+      background: #0e0e1c;
+      border: 1.5px solid #1e1e2e;
+      border-radius: 16px;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #ff2d78, #ff6b35);
+      border: none;
+      box-shadow: 0 4px 20px rgba(255,45,120,0.3);
+    }
+    .mode-btn .emoji { font-size: 26px; line-height: 1; }
+    .mode-btn .name { font-weight: 700; font-size: 18px; margin-top: 8px; }
+    .mode-btn .desc { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+    .mode-btn.active .desc { color: rgba(255,255,255,0.7); }
+
+    /* CHIPS */
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      padding: 12px 20px;
+      background: #0e0e1c;
+      border: 1.5px solid #1e1e2e;
+      border-radius: 10px;
+      color: #777;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: #ff2d78;
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 12px rgba(255,45,120,0.25);
+    }
+    .chip.full { width: 100%; text-align: center; padding: 15px 16px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .col-chips { display: flex; flex-direction: column; gap: 8px; }
+
+    textarea, input[type=text] {
+      width: 100%;
+      background: #0e0e1c;
+      border: 1.5px solid #1e1e2e;
+      border-radius: 14px;
+      color: #f0f0f0;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      padding: 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.8; }
+    textarea:focus, input[type=text]:focus {
+      border-color: #ff2d78;
+      box-shadow: 0 0 0 3px rgba(255,45,120,0.12);
+    }
+
+    .error-box {
+      background: #1a000a;
+      border: 1.5px solid #ff2d78;
+      border-radius: 12px;
+      padding: 16px;
+      color: #ff8ab0;
+      font-size: 14px;
+      display: none;
+    }
+
+    .gen-btn {
+      width: 100%;
+      padding: 24px;
+      background: linear-gradient(135deg, #ff2d78, #ff6b35);
+      border: none;
+      border-radius: 18px;
+      color: #fff;
+      font-size: 22px;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 30px rgba(255,45,120,0.4);
+    }
+    .gen-btn:disabled {
+      background: #111;
+      color: #444;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .gen-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(255,45,120,0.5); }
+
+    .result-box {
+      background: #0e0e1c;
+      border: 1.5px solid #ff2d78;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 0 30px rgba(255,45,120,0.08);
+      white-space: pre-wrap;
+      font-size: 16px;
+      line-height: 2.1;
+      display: none;
+    }
+
+    .copy-btn {
+      margin-top: 14px;
+      padding: 16px 28px;
+      background: transparent;
+      border: 1.5px solid #ff2d78;
+      border-radius: 12px;
+      color: #ff2d78;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: none;
+    }
+    .copy-btn.copied { border-color: #2ecc71; color: #2ecc71; background: #0a2a18; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="sub">🎙️ ASSISTANT PAROLES</div>
+  <h1>SONG STUDIO</h1>
+  <div class="by">@JEREMYLEVRAIS</div>
+  <div class="bar"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- MODE -->
+  <div>
+    <div class="block-label">MODE</div>
+    <div class="modes" id="modes"></div>
+  </div>
+
+  <!-- GENRE -->
+  <div>
+    <div class="block-label">GENRE MUSICAL</div>
+    <div class="chips" id="genres"></div>
+  </div>
+
+  <!-- LANGUE + PARTIE -->
+  <div class="two-col">
+    <div>
+      <div class="block-label">LANGUE</div>
+      <div class="col-chips" id="langues"></div>
+    </div>
+    <div>
+      <div class="block-label">PARTIE</div>
+      <div class="col-chips" id="parties"></div>
+    </div>
+  </div>
+
+  <!-- PAROLES -->
+  <div>
+    <div class="block-label" id="paroles-label">TES PAROLES</div>
+    <textarea id="paroles" placeholder="Colle tes paroles ici..."></textarea>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div>
+    <div class="block-label">INSTRUCTIONS SUPPLÉMENTAIRES (optionnel)</div>
+    <input type="text" id="instructions" placeholder="Ex : plus de rimes riches, ton sombre, parler d'amour..." />
+  </div>
+
+  <div class="error-box" id="error"></div>
+
+  <button class="gen-btn" id="genBtn" onclick="generate()">🚀   GÉNÉRER</button>
+
+  <!-- RÉSULTAT -->
+  <div id="resultBlock" style="display:none">
+    <div class="block-label">✅ RÉSULTAT</div>
+    <div class="result-box" id="result"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyResult()">📋  Copier les paroles</button>
+  </div>
+
+</div>
+
+<script>
+  const MODES = [
+    { id: "corriger", emoji: "✏️", label: "Corriger", desc: "Améliore rimes & fluidité" },
+    { id: "completer", emoji: "➕", label: "Compléter", desc: "Ajoute les parties manquantes" },
+    { id: "reecrire", emoji: "🔁", label: "Réécrire", desc: "Reformule un passage" },
+    { id: "creer", emoji: "✨", label: "Créer", desc: "Génère from scratch" },
+  ];
+  const GENRES = ["Rap","Pop","Électro","R&B","Rock","Variété","Trap","Lo-fi","Autre"];
+  const LANGUES = ["🇫🇷 Français","🇬🇧 Anglais","🌍 Les deux"];
+  const PARTIES = ["Intro","Couplet 1","Pré-refrain","Refrain","Couplet 2","Pont","Outro"];
+
+  let mode = "corriger", genre = "Rap", langue = "🇫🇷 Français", partie = "Couplet 1";
+
+  function renderGroup(containerId, items, current, setter, full=false) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = items.map(item => {
+      const val = item.id || item;
+      const label = item.emoji ? `<div class="emoji">${item.emoji}</div><div class="name">${item.label}</div><div class="desc">${item.desc}</div>` : item;
+      const cls = item.id ? "mode-btn" : `chip${full?" full":""}`;
+      const active = (item.id || item) === current;
+      return `<button class="${cls}${active?" active":""}" onclick="select('${containerId}','${val}')">${label}</button>`;
+    }).join("");
+  }
+
+  function select(group, val) {
+    if (group === "modes") { mode = val; updateParolesLabel(); }
+    else if (group === "genres") genre = val;
+    else if (group === "langues") langue = val;
+    else if (group === "parties") partie = val;
+    renderAll();
+  }
+
+  function updateParolesLabel() {
+    document.getElementById("paroles-label").textContent = mode === "creer" ? "THÈME / IDÉE (optionnel)" : "TES PAROLES";
+    document.getElementById("paroles").placeholder = mode === "creer" ? "Ex : une chanson sur la solitude la nuit..." : "Colle tes paroles ici...";
+  }
+
+  function renderAll() {
+    renderGroup("modes", MODES, mode);
+    renderGroup("genres", GENRES, genre);
+    renderGroup("langues", LANGUES, langue, null, true);
+    renderGroup("parties", PARTIES, partie, null, true);
+  }
+
+  async function generate() {
+    const paroles = document.getElementById("paroles").value.trim();
+    const instructions = document.getElementById("instructions").value.trim();
+    const errEl = document.getElementById("error");
+    const btn = document.getElementById("genBtn");
+
+    if (mode !== "creer" && !paroles) {
+      errEl.textContent = "⚠️ Colle tes paroles dans la zone de texte !";
+      errEl.style.display = "block"; return;
+    }
+    errEl.style.display = "none";
+
+    const langueClean = langue.replace(/[^\w\sÀ-ÿ]/g, "").trim();
+    const modeTexts = {
+      corriger: `Corrige et améliore les paroles suivantes (genre: ${genre}, langue: ${langueClean}, partie: ${partie}). Améliore les rimes, la fluidité, le flow. Garde le sens original. Retourne uniquement les paroles corrigées.`,
+      completer: `Complète les paroles suivantes (genre: ${genre}, langue: ${langueClean}, partie: ${partie}). Ajoute ce qui manque. Retourne les paroles complètes.`,
+      reecrire: `Réécris les paroles suivantes dans un style plus percutant (genre: ${genre}, langue: ${langueClean}, partie: ${partie}). Retourne uniquement les nouvelles paroles.`,
+      creer: `Crée des paroles originales (genre: ${genre}, langue: ${langueClean}, partie: ${partie}). ${paroles ? "Thème : " + paroles : ""} Retourne uniquement les paroles.`,
+    };
+
+    let prompt = modeTexts[mode];
+    if (mode !== "creer" && paroles) prompt += `\n\nParoles :\n${paroles}`;
+    if (instructions) prompt += `\n\nInstructions : ${instructions}`;
+
+    btn.disabled = true;
+    btn.textContent = "⏳   GÉNÉRATION EN COURS...";
+    document.getElementById("resultBlock").style.display = "none";
+
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await res.json();
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = data.result || "Erreur lors de la génération.";
+      resultEl.style.display = "block";
+      document.getElementById("copyBtn").style.display = "inline-block";
+      document.getElementById("copyBtn").classList.remove("copied");
+      document.getElementById("copyBtn").textContent = "📋  Copier les paroles";
+      document.getElementById("resultBlock").style.display = "block";
+    } catch {
+      errEl.textContent = "❌ Erreur de connexion. Réessaie !";
+      errEl.style.display = "block";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "🚀   GÉNÉRER";
+  }
+
+  function copyResult() {
+    const text = document.getElementById("result").textContent;
+    navigator.clipboard.writeText(text);
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "✅  Copié !";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "📋  Copier les paroles"; btn.classList.remove("copied"); }, 2000);
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
